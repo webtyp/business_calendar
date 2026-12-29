@@ -16,7 +16,7 @@ var BusinessHoursModel = model.Definition{
 		{Name: "day_of_week", Type: input.Number(), Label: "Day of week", PublicRole: model.PublicSchedule},
 		{Name: "open_min", Type: input.Hour(), Label: "Opens at", OmitEmpty: true, PublicRole: model.PublicSchedule},
 		{Name: "close_min", Type: input.Hour(), Label: "Closes at", OmitEmpty: true, PublicRole: model.PublicSchedule},
-		{Name: "is_open", Type: input.Checkbox(), Label: "Open"},
+		{Name: "is_open", Type: input.Checkbox(), Label: "Open", PublicRole: model.PublicShownWhenTrue},
 		{Name: "notes", Type: input.Textarea(), Label: "Notes"},
 		{Name: "updated_at", Type: model.NanoTime(), NotNull: true, ServerOnly: true},
 	},
