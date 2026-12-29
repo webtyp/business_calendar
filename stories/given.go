@@ -3,10 +3,11 @@
 package stories
 
 import (
+	"strconv"
 	"time"
 
-	"webtyp.com/business_calendar/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/business_calendar/ui"
 	"webtyp.com/components/drive/weekgrid"
 	"webtyp.com/components/yeargrid"
 )
@@ -66,6 +67,12 @@ func UpdateDay(admin *apptest.Session, day int, opens, closes string) {
 // AddHoliday registra un feriado para date en la matriz anual «Feriados y cierres» (yeargrid, D5).
 func AddHoliday(admin *apptest.Session, date time.Time, name string) {
 	admin.OpenScreen(ui.HolidaysID)
+	year := admin.Find(yeargrid.NameYearGrid.Class(yeargrid.PartYear))
+	year.ExpectVisible()
+	if !year.WithText(strconv.Itoa(date.Year())).IsVisible() { // a fin de año la fecha cae en el siguiente
+		admin.FindButton(yeargrid.ButtonNextYear).Click()
+		year.WithText(strconv.Itoa(date.Year())).ExpectVisible()
+	}
 	btn := yeargrid.ButtonDay(int(date.Month()), date.Day())
 	admin.FindButton(btn).Click()
 	admin.FillField(ui.FieldMarkLabel, name)
