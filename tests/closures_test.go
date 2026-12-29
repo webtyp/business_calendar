@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	businesscalendar "webtyp.com/business_calendar"
+	"webtyp.com/crud"
+	"webtyp.com/model"
 )
 
 // TestLocalClosureIsDistinguishableFromHoliday — CU-06. A one-off closure is
@@ -122,5 +124,29 @@ func TestListClosures_RangeFilters(t *testing.T) {
 	}
 	if len(rows) != 2 {
 		t.Errorf("expected 2 closures in range, got %d", len(rows))
+	}
+}
+
+// TestClosure_ReasonIsOptional — quien cierra no está obligado a decir por qué: el sitio web pone entonces su propio
+// texto.
+func TestClosure_ReasonIsOptional(t *testing.T) {
+	m, _ := newModule(t, nil)
+	err := call("u1", nil, m, "closure", model.Create,
+		&crud.CreateArgs{Records: []model.Model{&businesscalendar.Closure{SpecificDate: sep12_2026_Sat}}}, nil)
+	if err != nil {
+		t.Fatalf("a closure without a reason was refused: %v", err)
+	}
+}
+
+// TestPublicFacts_GoOutWhenSaved — horario, feriados y cierres llegan al sitio web al guardarlos, sin esperar a que
+// alguien publique.
+func TestPublicFacts_GoOutWhenSaved(t *testing.T) {
+	for _, def := range []model.Definition{businesscalendar.BusinessHoursModel, businesscalendar.HolidayModel, businesscalendar.ClosureModel} {
+		if def.PublicTiming != model.PublishedOnSave {
+			t.Errorf("%s waits for somebody to publish the site", def.Name)
+		}
+		if err := model.ValidatePublic(def); err != nil {
+			t.Error(err)
+		}
 	}
 }

@@ -9,6 +9,7 @@ import (
 var BusinessHoursModel = model.Definition{
 	Name:       "business_hours",
 	PublicKind: model.PublicHours,
+	PublicTiming: model.PublishedOnSave,
 	Allow:      model.Create | model.Read | model.Update | model.Delete,
 	Rules:      model.Rules{Create: model.AddMyBusinessRule, Read: model.HaveNoBusinessRule, Update: model.AddMyBusinessRule, Delete: model.AddMyBusinessRule},
 	Fields: model.Fields{
@@ -25,6 +26,7 @@ var BusinessHoursModel = model.Definition{
 var HolidayModel = model.Definition{
 	Name:       "holiday",
 	PublicKind: model.PublicHoliday,
+	PublicTiming: model.PublishedOnSave,
 	Allow:      model.Create | model.Read | model.Delete,
 	Rules:      model.Rules{Create: model.AddMyBusinessRule, Read: model.HaveNoBusinessRule, Delete: model.AddMyBusinessRule},
 	Fields: model.Fields{
@@ -36,14 +38,18 @@ var HolidayModel = model.Definition{
 	},
 }
 
+// ClosureModel is a day the place does not open. The public website announces it as soon as it is saved, with the reason
+// as it was typed; without one it says its own text.
 var ClosureModel = model.Definition{
 	Name: "closure",
+	PublicKind: model.PublicHoliday,
+	PublicTiming: model.PublishedOnSave,
 	Allow: model.Create | model.Read | model.Delete,
 	Rules: model.Rules{Create: model.AddMyBusinessRule, Read: model.HaveNoBusinessRule, Delete: model.AddMyBusinessRule},
 	Fields: model.Fields{
 		{Name: "id", Type: model.Text(), OmitEmpty: true, ServerOnly: true, DB: &model.FieldDB{PK: true}},
-		{Name: "specific_date", Type: input.Number(), Label: "Date", NotNull: true},
-		{Name: "reason", Type: input.Text(), Label: "Reason", NotNull: true},
+		{Name: "specific_date", Type: input.Number(), Label: "Date", NotNull: true, PublicRole: model.PublicDate}, // midnight UTC, seconds
+		{Name: "reason", Type: input.Text(), Label: "Reason", OmitEmpty: true, PublicRole: model.PublicTitle},
 		{Name: "updated_at", Type: model.NanoTime(), NotNull: true, ServerOnly: true},
 	},
 }

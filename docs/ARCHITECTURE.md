@@ -9,7 +9,9 @@ Posee tres entidades:
 
 - **BusinessHours** — una fila por día de la semana (0=Domingo … 6=Sábado), `day_of_week` ÚNICO. Los tiempos son **24h clock string (HH:MM)**, la misma codificación que utiliza `appointment_booking` para los bloques de trabajo.
 - **Holiday** — un cierre fechado con un origen legal/administrativo (`name`), editable en tiempo de ejecución (un nuevo feriado aparece por ley; nadie recompila).
-- **Closure** — un cierre fechado decidido por el propio establecimiento (`reason`): mantenimiento, un evento.
+- **Closure** — un cierre fechado decidido por el propio establecimiento (`reason`): mantenimiento, un evento. El motivo es opcional y lo lee el público en el sitio web, tal como se escribió.
+
+Horario, feriados y cierres son datos públicos que salen al guardarse (`PublicTiming: model.PublishedOnSave`): el módulo solo lo declara; los publica `webtyp.com/publicsite`.
 
 ### Por qué los feriados y los cierres son tablas separadas
 

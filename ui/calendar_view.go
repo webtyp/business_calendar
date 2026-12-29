@@ -4,6 +4,7 @@ import (
 	businesscalendar "webtyp.com/business_calendar"
 	"webtyp.com/components/countbadge"
 	"webtyp.com/components/modaldialog"
+	"webtyp.com/components/tapinfotip"
 	"webtyp.com/components/targetlist"
 	"webtyp.com/components/yeargrid"
 	"webtyp.com/crud"
@@ -30,6 +31,7 @@ const (
 	PartSwatchToday   = widget.Part("swatch-today")
 	PartSwatchOff     = widget.Part("swatch-off")
 	PartSyncBar       = widget.Part("sync-bar")
+	PartLabelRow      = widget.Part("label-row") // the name of a field and its (i)
 )
 
 const (
@@ -60,6 +62,7 @@ var (
 	clsCalForm   = NameCalendarView.Class(PartForm)
 	clsCalField  = NameCalendarView.Class(PartField)
 	clsCalLabel  = NameCalendarView.Class(PartLabel)
+	clsCalLRow   = NameCalendarView.Class(PartLabelRow)
 	clsCalInput  = NameCalendarView.Class(PartInput)
 	clsCalActs   = NameCalendarView.Class(PartActions)
 	clsCalPri    = NameCalendarView.Class(PartBtnPrimary)
@@ -101,6 +104,21 @@ type CalendarView struct {
 	selLabel  string
 	selHolID  string
 	selClosID string
+}
+
+// Texts of the dialog of one day.
+const (
+	textReasonOptional lang.Text = "Reason (optional)"
+	textHolidayNoName  lang.Text = "Write the name of the holiday"
+	helpReason         lang.Text = "The public reads it on the website, exactly as you write it. If you leave it empty, it will say: «We will not be open that day»."
+)
+
+// closureLabel is what the calendar says of a closed day: its reason, or that it is a closure when it has none.
+func closureLabel(c businesscalendar.Closure) string {
+	if c.Reason != "" {
+		return c.Reason
+	}
+	return lang.Translate("Local closure").String()
 }
 
 func NewCalendarView(caller router.Caller, zone time.Zone, notices events.Subscriber) *CalendarView {
@@ -422,7 +440,7 @@ func (v *CalendarView) buildGrid() *Element {
 	for _, c := range v.closures {
 		y, mo, d, _, _, _ := time.CivilUTC(time.Unix(c.SpecificDate))
 		if y == v.year {
-			marks = append(marks, yeargrid.DayMark{Month: mo, Day: d, Label: c.Reason, Kind: yeargrid.KindClosure})
+			marks = append(marks, yeargrid.DayMark{Month: mo, Day: d, Label: closureLabel(c), Kind: yeargrid.KindClosure})
 		}
 	}
 	marks = append(marks, v.notOpenMarks()...)
@@ -533,7 +551,10 @@ func (v *CalendarView) renderDayModal() {
 		OnChange(func(e Event) { v.selDate = e.TargetValue() })
 
 	kindSel := NewElement("select").Set(clsCalInput.AsAttr()).Attr("name", FieldMarkKind).
-		OnChange(func(e Event) { v.selKind = e.TargetValue() })
+		OnChange(func(e Event) {
+			v.selKind = e.TargetValue()
+			v.renderDayModal() // the field under it changes its name and its help
+		})
 	optHol := html.Option(kindValHoliday, lang.Translate("Official holiday").String())
 	optClos := html.Option(kindValClosure, lang.Translate("Local closure").String())
 	if v.selKind == kindValClosure {
@@ -547,6 +568,17 @@ func (v *CalendarView) renderDayModal() {
 		Attr("name", FieldMarkLabel).
 		Attr("value", v.selLabel).
 		OnChange(func(e Event) { v.selLabel = e.TargetValue() })
+
+	labelRow := html.Div().Set(clsCalLRow.AsAttr())
+	labelField := html.Div().Set(clsCalField.AsAttr())
+	if v.selKind == kindValClosure {
+		tip := &tapinfotip.TapInfotip{Help: helpReason}
+		labelField.Child(
+			labelRow.Child(html.Label().Set(clsCalLabel.AsAttr()).Text(lang.Translate(textReasonOptional).String()), tip.Button()),
+			labelInp, tip.Panel())
+	} else {
+		labelField.Child(labelRow.Child(html.Label().Set(clsCalLabel.AsAttr()).Text(lang.Translate("Name").String())), labelInp)
+	}
 
 	saveBtn := html.Button().Set(clsCalPri.AsAttr()).Attr("type", "button").Attr("name", ButtonMarkSave).
 		Text(lang.Translate("Save").String()).
@@ -567,14 +599,20 @@ func (v *CalendarView) renderDayModal() {
 	form := html.Div().Set(clsCalForm.AsAttr()).Child(
 		html.Div().Set(clsCalField.AsAttr()).Child(html.Label().Set(clsCalLabel.AsAttr()).Text(lang.Translate("Date").String()), dateInp),
 		html.Div().Set(clsCalField.AsAttr()).Child(html.Label().Set(clsCalLabel.AsAttr()).Text(lang.Translate("Type").String()), kindSel),
-		html.Div().Set(clsCalField.AsAttr()).Child(html.Label().Set(clsCalLabel.AsAttr()).Text(lang.Translate("Reason").String()), labelInp),
+		labelField,
 		acts,
 	)
 	v.modalBody.Set([]*Element{form})
 }
 
 func (v *CalendarView) saveSelectedDay() {
-	if v.caller == nil || v.selLabel == "" || v.selDate == "" {
+	if v.caller == nil || v.selDate == "" {
+		return
+	}
+	if v.selKind == kindValHoliday && v.selLabel == "" {
+		if v.notifier != nil {
+			v.notifier.Notify(msgtype.Error, lang.Translate(textHolidayNoName).String(), view.Auto())
+		}
 		return
 	}
 	unixDate, err := time.ParseDateUTC(v.selDate)

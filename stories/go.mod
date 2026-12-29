@@ -6,7 +6,7 @@ replace webtyp.com/business_calendar => ..
 
 require (
 	webtyp.com/apptest v0.0.44
-	webtyp.com/business_calendar v0.6.6
+	webtyp.com/business_calendar v0.6.7
 	webtyp.com/components v0.9.0
 	webtyp.com/components/drive v0.8.111
 	webtyp.com/lang v0.1.30
@@ -59,7 +59,7 @@ require (
 	webtyp.com/keyring v0.2.17 // indirect
 	webtyp.com/mcp v0.3.62 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
-	webtyp.com/model v0.3.0 // indirect
+	webtyp.com/model v0.3.2 // indirect
 	webtyp.com/modfind v0.0.12 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/orm v0.12.88 // indirect

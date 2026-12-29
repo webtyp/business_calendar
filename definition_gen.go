@@ -160,7 +160,7 @@ func (m *Closure) IsNil() bool { return m == nil }
 func (m *Closure) EncodeFields(w model.FieldWriter) {
 	if m.Id != "" { w.String("id", m.Id) }
 	w.Int("specific_date", m.SpecificDate)
-	w.String("reason", m.Reason)
+	if m.Reason != "" { w.String("reason", m.Reason) }
 	w.Int("updated_at", int64(m.UpdatedAt))
 }
 
@@ -246,6 +246,9 @@ func (m *DayStatus) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (*DayStatus) Allow() model.Action     { return DayStatusModel.Allow }
+func (*DayStatusList) Allow() model.Action { return DayStatusModel.Allow }
+
 type HolidaySync struct {
 	Year int64
 	Added int64
@@ -286,6 +289,9 @@ func (s *HolidaySyncList) DecodeFields(_ model.FieldReader) {}
 func (m *HolidaySync) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
+
+func (*HolidaySync) Allow() model.Action     { return HolidaySyncModel.Allow }
+func (*HolidaySyncList) Allow() model.Action { return HolidaySyncModel.Allow }
 
 type HolidaySyncConfig struct {
 	Id string
@@ -414,6 +420,9 @@ func (s *HolidaySyncAdviceList) DecodeFields(_ model.FieldReader) {}
 func (m *HolidaySyncAdvice) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
+
+func (*HolidaySyncAdvice) Allow() model.Action     { return HolidaySyncAdviceModel.Allow }
+func (*HolidaySyncAdviceList) Allow() model.Action { return HolidaySyncAdviceModel.Allow }
 
 // ModelName is the module identity: Definition.Name.
 const ModelName = "business_calendar"

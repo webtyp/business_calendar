@@ -36,6 +36,7 @@ func calendarCSS() *css.Stylesheet {
 		Part(ui.PartSyncBar, widgetstyle.Stack(widgetstyle.Space2), widgetstyle.CenterContent(), widgetstyle.Pad(widgetstyle.Space2)).
 		Part(ui.PartForm, widgetstyle.Stack(widgetstyle.Space3)).
 		Part(ui.PartField, widgetstyle.Stack(widgetstyle.Space1)).
+		Part(ui.PartLabelRow, widgetstyle.Row(widgetstyle.Space2)).
 		Part(ui.PartLabel, widgetstyle.FontSize(widgetstyle.TextXs), widgetstyle.FontWeight(widgetstyle.WeightBold)).
 		Part(ui.PartInput, widgetstyle.ControlBox(), widgetstyle.As(widgetstyle.Field), widgetstyle.FontSize(widgetstyle.TextSm)).
 		Part(ui.PartActions, widgetstyle.Row(widgetstyle.Space2)).

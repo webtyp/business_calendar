@@ -14,6 +14,8 @@
 | [TestDuplicateClosureOnSameDateIsRejected](../tests/closures_test.go) | |
 | [TestRemoveClosure_NotFound](../tests/closures_test.go) | |
 | [TestListClosures_RangeFilters](../tests/closures_test.go) | |
+| [TestClosure_ReasonIsOptional](../tests/closures_test.go) | un cierre se guarda sin motivo |
+| [TestPublicFacts_GoOutWhenSaved](../tests/closures_test.go) | horario, feriados y cierres declaran que salen al sitio web al guardarse |
 | [TestNewBusinessHoursView_ListsWeek](../tests/conformance_test.go) | |
 | [TestNewHolidaysView_CRUD](../tests/conformance_test.go) | |
 | [TestNewClosuresView_CRUD](../tests/conformance_test.go) | |
