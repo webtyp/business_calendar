@@ -75,6 +75,9 @@ func AddHoliday(admin *apptest.Session, date time.Time, name string) {
 	}
 	btn := yeargrid.ButtonDay(int(date.Month()), date.Day())
 	admin.FindButton(btn).Click()
+	// Sin nombre no se guarda, y lo que falta se lee dentro de la ventana: un aviso de la página queda detrás de ella.
+	admin.FindButton(ui.ButtonMarkSave).Click()
+	admin.Find(ui.NameCalendarView.Class(ui.PartError)).ExpectSomeText()
 	admin.FillField(ui.FieldMarkLabel, name)
 	admin.FindButton(ui.ButtonMarkSave).Click()
 	admin.Find(yeargrid.NameYearGrid.Class(yeargrid.PartCellHoliday)).ExpectVisible()

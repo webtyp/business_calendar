@@ -32,6 +32,7 @@ const (
 	PartSwatchOff     = widget.Part("swatch-off")
 	PartSyncBar       = widget.Part("sync-bar")
 	PartLabelRow      = widget.Part("label-row") // the name of a field and its (i)
+	PartError         = widget.Part("error")     // what is missing, under its field
 )
 
 const (
@@ -63,6 +64,7 @@ var (
 	clsCalField  = NameCalendarView.Class(PartField)
 	clsCalLabel  = NameCalendarView.Class(PartLabel)
 	clsCalLRow   = NameCalendarView.Class(PartLabelRow)
+	clsCalError  = NameCalendarView.Class(PartError)
 	clsCalInput  = NameCalendarView.Class(PartInput)
 	clsCalActs   = NameCalendarView.Class(PartActions)
 	clsCalPri    = NameCalendarView.Class(PartBtnPrimary)
@@ -92,6 +94,7 @@ type CalendarView struct {
 
 	modal       *modaldialog.ModalDialog
 	modalBody   *SignalNodes
+	problem     *SignalString // what is missing in the open dialog; a page notification stays behind it, unread
 	cfgModal    *modaldialog.ModalDialog
 	cfgBody     *SignalNodes
 	cfgInterval string
@@ -110,7 +113,7 @@ type CalendarView struct {
 const (
 	textReasonOptional lang.Text = "Reason (optional)"
 	textHolidayNoName  lang.Text = "Write the name of the holiday"
-	helpReason         lang.Text = "The public reads it on the website, exactly as you write it. If you leave it empty, it will say: «We will not be open that day»."
+	helpReason         lang.Text = "The public reads it on the website, exactly as you write it. If you leave it empty, the notice only says that you are closed."
 )
 
 // closureLabel is what the calendar says of a closed day: its reason, or that it is a closure when it has none.
@@ -210,6 +213,7 @@ func (v *CalendarView) Render() *Element {
 	)
 	v.gridNodes = NewNodes(v.buildGridAndSync()...)
 	v.modalBody = NewNodes()
+	v.problem = NewString("")
 	v.modal = &modaldialog.ModalDialog{
 		Title:   lang.Text("Holidays and closures"),
 		Content: html.Div().BindChildren(v.modalBody),
@@ -545,6 +549,7 @@ func (v *CalendarView) renderDayModal() {
 	if v.modalBody == nil {
 		return
 	}
+	v.problem.Set("")
 	dateInp := html.Input("date").Set(clsCalInput.AsAttr()).
 		Attr("name", FieldMarkDate).
 		Attr("value", v.selDate).
@@ -580,6 +585,8 @@ func (v *CalendarView) renderDayModal() {
 		labelField.Child(labelRow.Child(html.Label().Set(clsCalLabel.AsAttr()).Text(lang.Translate("Name").String())), labelInp)
 	}
 
+	labelField.Child(NewElement("small").Set(clsCalError.AsAttr()).Attr("role", "alert").BindText(v.problem))
+
 	saveBtn := html.Button().Set(clsCalPri.AsAttr()).Attr("type", "button").Attr("name", ButtonMarkSave).
 		Text(lang.Translate("Save").String()).
 		OnClick(func(Event) { v.saveSelectedDay() })
@@ -610,9 +617,7 @@ func (v *CalendarView) saveSelectedDay() {
 		return
 	}
 	if v.selKind == kindValHoliday && v.selLabel == "" {
-		if v.notifier != nil {
-			v.notifier.Notify(msgtype.Error, lang.Translate(textHolidayNoName).String(), view.Auto())
-		}
+		v.problem.Set(lang.Translate(textHolidayNoName).String())
 		return
 	}
 	unixDate, err := time.ParseDateUTC(v.selDate)
