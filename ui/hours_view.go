@@ -195,7 +195,7 @@ func (v *HoursView) buildGrid() *Element {
 		OnRepeat: func(b weekgrid.Band, targetDays []int) {
 			v.repeatBand(b, targetDays)
 		},
-		OnTap: func(b weekgrid.Band) {
+		OnEdit: func(b weekgrid.Band) {
 			v.openEditModal(b)
 		},
 		OnDelete: func(b weekgrid.Band) {
