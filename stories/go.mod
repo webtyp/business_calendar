@@ -6,7 +6,7 @@ replace webtyp.com/business_calendar => ..
 
 require (
 	webtyp.com/apptest v0.0.45
-	webtyp.com/business_calendar v0.6.8
+	webtyp.com/business_calendar v0.6.9
 	webtyp.com/components v0.9.0
 	webtyp.com/components/drive v0.8.111
 	webtyp.com/lang v0.1.30
@@ -23,12 +23,12 @@ require (
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/artifacts v0.1.20 // indirect
-	webtyp.com/await v0.1.3 // indirect
+	webtyp.com/await v0.1.5 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.27 // indirect
-	webtyp.com/context v0.0.23 // indirect
+	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/crud v0.1.1 // indirect
 	webtyp.com/css v0.4.53 // indirect
